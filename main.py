@@ -28,11 +28,22 @@ def generate_node(state: GraphState):
         SystemMessage(content=prompt),
         HumanMessage(content=state["user_input"])
     ]
+    res = llm.invoke(messages)
+    return {"response": res.content}
 
-    def save_node(state: GraphState):
+def save_node(state: GraphState):
     save_message("User", state["user_input"])
     save_message("Assistant", state["response"])
     return state
 
-    res = llm.invoke(messages)
-    return {"response": res.content}
+builder = StateGraph(GraphState)
+builder.add_node("retrieve", retrieve_node)
+builder.add_node("generate", generate_node)
+builder.add_node("save", save_node)
+
+builder.add_edge(START, "retrieve")
+builder.add_edge("retrieve", "generate")
+builder.add_edge("generate", "save")
+builder.add_edge("save", END)
+
+graph = builder.compile()
