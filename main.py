@@ -47,3 +47,12 @@ builder.add_edge("generate", "save")
 builder.add_edge("save", END)
 
 graph = builder.compile()
+
+if __name__ == "__main__":
+    print("Chat started! Type 'exit' to quit.\n")
+    while True:
+        user_msg = input("You: ")
+        if user_msg.strip().lower() in ["exit", "quit"]:
+            break
+        result = graph.invoke({"user_input": user_msg})
+        print(f"AI: {result['response']}\n")
