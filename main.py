@@ -22,6 +22,19 @@ def retrieve_node(state: GraphState):
     context = retrieve_context(state["user_input"])
     return {"context": context}
 
+def _extract_text(content) -> str:
+    """Return plain text from either a string or a LangChain content-block list."""
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts = [
+            block.get("text", "") if isinstance(block, dict) else str(block)
+            for block in content
+            if not isinstance(block, dict) or block.get("type", "text") == "text"
+        ]
+        return "".join(parts).strip()
+    return str(content).strip()
+
 def generate_node(state: GraphState):
     prompt = f"Relevant past conversation:\n{state['context']}\n\nUse this context if helpful to answer the user naturally."
     messages = [
@@ -29,7 +42,7 @@ def generate_node(state: GraphState):
         HumanMessage(content=state["user_input"])
     ]
     res = llm.invoke(messages)
-    return {"response": res.content}
+    return {"response": _extract_text(res.content)}
 
 def save_node(state: GraphState):
     save_message("User", state["user_input"])
