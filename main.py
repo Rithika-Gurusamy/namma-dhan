@@ -36,7 +36,10 @@ def _extract_text(content) -> str:
     return str(content).strip()
 
 def generate_node(state: GraphState):
-    prompt = f"Relevant past conversation:\n{state['context']}\n\nUse this context if helpful to answer the user naturally."
+    prompt = (
+        f"Relevant past conversation and uploaded documents:\n{state['context']}\n\n"
+        "Use this context if helpful to answer the user naturally."
+    )
     messages = [
         SystemMessage(content=prompt),
         HumanMessage(content=state["user_input"])
