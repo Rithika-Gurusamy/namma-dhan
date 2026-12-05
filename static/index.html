@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Namma Dhan</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div>
+        <h1>Namma Dhan</h1>
+        <p class="subtitle">Chat with persistent memory &amp; PDF context</p>
+      </div>
+      <label class="upload-btn" for="pdf-input">
+        <span>+ Upload PDF</span>
+        <input id="pdf-input" type="file" accept=".pdf,application/pdf" hidden />
+      </label>
+    </header>
+
+    <section id="docs-bar" class="docs-bar" aria-live="polite">
+      <span class="docs-label">PDFs:</span>
+      <div id="docs-list" class="docs-list">
+        <span class="docs-empty">None uploaded yet</span>
+      </div>
+    </section>
+
+    <main id="chat-log" class="chat-log">
+      <div class="message assistant">
+        <div class="bubble">Hi! Upload a PDF above (or drag &amp; drop it here) and ask me anything.</div>
+      </div>
+    </main>
+
+    <form id="chat-form" class="composer">
+      <textarea
+        id="chat-input"
+        rows="1"
+        placeholder="Ask a question..."
+        autocomplete="off"
+        required
+      ></textarea>
+      <button id="send-btn" type="submit">Send</button>
+    </form>
+  </div>
+
+  <div id="drop-overlay" class="drop-overlay" hidden>
+    <div class="drop-card">Drop PDF to add to memory</div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
