@@ -57,7 +57,7 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?", 1)[0]
         if path == "/":
-            self._send_static("index.html")
+            self._send_static("ui.html")
         elif path == "/api/documents":
             self._send_json(HTTPStatus.OK, {"documents": list_uploaded_pdfs()})
         else:
