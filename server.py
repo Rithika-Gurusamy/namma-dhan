@@ -80,8 +80,19 @@ class ChatRequestHandler(BaseHTTPRequestHandler):
             if not message:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Message cannot be empty."})
                 return
-            result = graph.invoke({"user_input": message})
-            self._send_json(HTTPStatus.OK, {"response": result["response"]})
+            raw_lambda = data.get("lambda_mult", 0.6)
+            try:
+                lambda_mult = max(0.0, min(1.0, float(raw_lambda)))
+            except (TypeError, ValueError):
+                lambda_mult = 0.6
+            result = graph.invoke({"user_input": message, "lambda_mult": lambda_mult})
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "response": result["response"],
+                    "sources": result.get("sources", []),
+                },
+            )
         except json.JSONDecodeError:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid JSON body."})
         except ValueError as exc:
