@@ -26,6 +26,11 @@
             <div id="docs-list" class="docs-list">
                 <span class="docs-empty">None uploaded yet</span>
             </div>
+            <label class="mmr-control" title="Maximal Marginal Relevance: 0 = max diversity, 1 = max similarity">
+                <span>MMR &lambda;</span>
+                <input id="mmr-slider" type="range" min="0" max="1" step="0.05" value="0.6" />
+                <code id="mmr-value">0.60</code>
+            </label>
         </section>
 
         <main id="chat-log" class="chat-log">

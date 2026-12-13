@@ -6,6 +6,12 @@ const pdfInput = document.getElementById("pdf-input");
 const uploadLabel = document.querySelector(".upload-btn");
 const docsList = document.getElementById("docs-list");
 const dropOverlay = document.getElementById("drop-overlay");
+const mmrSlider = document.getElementById("mmr-slider");
+const mmrValue = document.getElementById("mmr-value");
+
+mmrSlider.addEventListener("input", () => {
+  mmrValue.textContent = Number(mmrSlider.value).toFixed(2);
+});
 
 function appendMessage(role, text, isError = false) {
   const wrapper = document.createElement("div");
@@ -84,6 +90,54 @@ async function uploadPdf(file) {
   }
 }
 
+function appendSources(wrapper, sources) {
+  if (!Array.isArray(sources) || !sources.length) return;
+
+  const details = document.createElement("details");
+  details.className = "sources-drawer";
+
+  const summary = document.createElement("summary");
+  summary.textContent = `${sources.length} retrieved context chunk${sources.length > 1 ? "s" : ""} (MMR)`;
+  details.appendChild(summary);
+
+  const list = document.createElement("div");
+  list.className = "sources-items";
+
+  for (const item of sources) {
+    const card = document.createElement("div");
+    card.className = "source-item";
+
+    const meta = document.createElement("div");
+    meta.className = "source-meta";
+
+    const title = document.createElement("span");
+    if (item.source) {
+      title.textContent = item.page ? `${item.source} · p.${item.page}` : item.source;
+    } else {
+      title.textContent = `${item.role || "Memory"}`;
+    }
+
+    const score = document.createElement("span");
+    score.className = "source-score";
+    score.textContent = item.score != null ? `sim ${Number(item.score).toFixed(3)}` : "";
+
+    meta.appendChild(title);
+    meta.appendChild(score);
+
+    const snippet = document.createElement("div");
+    snippet.className = "source-snippet";
+    snippet.textContent = item.snippet || "";
+
+    card.appendChild(meta);
+    card.appendChild(snippet);
+    list.appendChild(card);
+  }
+
+  details.appendChild(list);
+  wrapper.appendChild(details);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
 async function sendMessage(text) {
   appendMessage("user", text);
   const botBubble = appendMessage("assistant", "Thinking...");
@@ -94,13 +148,17 @@ async function sendMessage(text) {
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text }),
+      body: JSON.stringify({
+        message: text,
+        lambda_mult: Number(mmrSlider.value),
+      }),
     });
     const data = await res.json();
     if (!res.ok) {
       throw new Error(data.error || "Request failed.");
     }
     botBubble.textContent = data.response;
+    appendSources(botBubble.parentElement, data.sources);
   } catch (err) {
     botBubble.parentElement.classList.remove("assistant");
     botBubble.parentElement.classList.add("system", "error");
