@@ -46,3 +46,39 @@ like A TOKEN -> vector + positional info
 lets say a token -> vector -> [9 , 8.5, 5 , 6]
 then the position -> [1,2,3,4]
 then the TOKEN and its embedding = [10,10.5,5,6]
+
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer("all-MiniLM-L6-v2")
+
+words = [
+    "Tiger",
+    "Lion",
+    "Car",
+    "Road"
+]
+
+embeddings = model.encode(words)
+
+d_model = embeddings.shape[1]
+d_k = 64
+
+np.random.seed(42)
+W_q = np.random.randn(d_model, d_k)
+W_k = np.random.randn(d_model, d_k)
+W_v = np.random.randn(d_model, d_k)
+
+Q = embeddings @ W_q
+K_cache = embeddings @ W_k
+V_cache = embeddings @ W_v
+
+scores = (Q @ K_cache.T) / np.sqrt(d_k)
+weights = np.exp(scores) / np.sum(np.exp(scores), axis=-1, keepdims=True)
+attention_output = weights @ V_cache
+
+print("Embeddings shape:", embeddings.shape)
+print("K_cache shape:", K_cache.shape)
+print("V_cache shape:", V_cache.shape)
+print("Attention output shape:", attention_output.shape)
+print("Attention weights:\n", np.round(weights, 3))
