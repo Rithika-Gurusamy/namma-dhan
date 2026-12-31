@@ -82,3 +82,41 @@ print("K_cache shape:", K_cache.shape)
 print("V_cache shape:", V_cache.shape)
 print("Attention output shape:", attention_output.shape)
 print("Attention weights:\n", np.round(weights, 3))
+
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer("all-MiniLM-L6-v2")
+
+words = ["Tiger", "Lion", "Car", "Road"]
+embeddings = model.encode(words)
+
+d_model = embeddings.shape[1]
+d_k = 64
+
+np.random.seed(42)
+W_q = np.random.randn(d_model, d_k)
+W_k = np.random.randn(d_model, d_k)
+W_v = np.random.randn(d_model, d_k)
+
+K_cache = embeddings @ W_k
+V_cache = embeddings @ W_v
+
+new_word = ["Forest"]
+new_embedding = model.encode(new_word)
+
+q_new = new_embedding @ W_q
+k_new = new_embedding @ W_k
+v_new = new_embedding @ W_v
+
+K_cache = np.vstack([K_cache, k_new])
+V_cache = np.vstack([V_cache, v_new])
+
+scores = (q_new @ K_cache.T) / np.sqrt(d_k)
+weights = np.exp(scores) / np.sum(np.exp(scores), axis=-1, keepdims=True)
+new_attention_output = weights @ V_cache
+
+print("Updated K_cache shape:", K_cache.shape)
+print("Updated V_cache shape:", V_cache.shape)
+print("New word attention weights:", np.round(weights, 3))
+print("New attention output shape:", new_attention_output.shape)
